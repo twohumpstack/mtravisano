@@ -1,0 +1,8 @@
+# macOS's hidden folder files
+.DS_Store
+
+# Personal change notes: kept on this computer only
+CHANGES.md
+
+# Backup of the earlier tile design: kept on this computer only
+old-tile-version/
