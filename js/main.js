@@ -1,14 +1,25 @@
 // mtravisano.io
-// 1. Theme toggle   2. Nav highlighting   3. Background wave   4. Text scramble
-// 5. Intro: the name glides from the middle of the screen into the About heading
-// 6. "View" cursor  7. Counting numbers   8. The closing line   9. Reduce Motion changes
-// 10. Skills ticker pause button
-
 const root = document.documentElement;
 const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-let reduceMotion = reduceMotionQuery.matches;
+const motion = document.querySelector('.motion');
+let strings = enStrings;
+let motionRequested = false;
+try { motionRequested = localStorage.getItem('motion') === 'on' } catch {}
+function syncMotion() {
+  const active = motionRequested && !reduceMotionQuery.matches;
+  root.classList.toggle('still', !active);
+  motion.setAttribute('aria-pressed', String(active));
+  motion.disabled = reduceMotionQuery.matches;
+  return !active;
+}
+let reduceMotion = syncMotion();
+const header = document.querySelector('.site-header');
+function measureHeader() {
+  root.style.setProperty('--header-h', header.offsetHeight + 'px');
+  header.classList.toggle('tall', header.offsetHeight > innerHeight * 0.28);
+}
 
-/* ---------- 1. Theme toggle ---------- */
+/* ---------- Theme toggle ---------- */
 const toggle = document.querySelector('.theme-toggle');
 const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
 
@@ -20,7 +31,7 @@ function currentTheme() {
 // The button's label says what pressing it will do, for screen readers.
 function updateToggleLabel() {
   const next = currentTheme() === 'dark' ? 'light' : 'dark';
-  toggle.setAttribute('aria-label', `Switch to ${next} mode`);
+  toggle.setAttribute('aria-label', strings[`theme.${next}`] || `Switch to ${next} mode`);
 }
 
 toggle.addEventListener('click', () => {
@@ -32,7 +43,7 @@ toggle.addEventListener('click', () => {
 prefersLight.addEventListener('change', updateToggleLabel);
 updateToggleLabel();
 
-/* ---------- 2. Nav: highlight the section on screen ---------- */
+/* ---------- Nav: highlight the section on screen ---------- */
 const navLinks = [...document.querySelectorAll('.site-nav a')];
 const band = { rootMargin: '-45% 0px -50% 0px' };   // a thin band across the middle of the screen
 
@@ -65,9 +76,10 @@ addEventListener('scroll', () => {
   }
 }, { passive: true });
 
-/* ---------- 3. Background wave ----------
-   Three sine waves on a canvas fixed behind the page. They trace in from the
-   left when the page opens, then keep rippling for as long as it's open. */
+/* ---------- Background wave ----------
+   Three sine waves on a canvas behind the intro. With motion on, they trace in
+   from the left when the page opens, then keep rippling. With motion off, they're
+   drawn once and stay still. */
 const canvas = document.querySelector('.wave');
 const ctx = canvas.getContext('2d');
 let waveRGB = '198 240 58';
@@ -109,7 +121,7 @@ function drawWaves(time, progress) {
 }
 
 // The color lives in the CSS (--wave-rgb), so it follows the theme.
-// In reduced motion the loop isn't running, so redraw the still wave right away.
+// With motion off the loop isn't running, so redraw the still wave right away.
 function readWaveColor() {
   waveRGB = getComputedStyle(root).getPropertyValue('--wave-rgb').trim() || waveRGB;
   if (reduceMotion) drawWaves(0, 1);
@@ -133,98 +145,16 @@ function startWaves(animateTrace = true) {
   })(start);
 }
 
+new ResizeObserver(() => {
+  sizeCanvas();
+  if (reduceMotion) drawWaves(0, 1);
+}).observe(canvas);
 sizeCanvas();
 readWaveColor();
 startWaves(true);
 new MutationObserver(readWaveColor).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 prefersLight.addEventListener('change', readWaveColor);
-addEventListener('resize', () => {
-  sizeCanvas();
-  if (reduceMotion) drawWaves(0, 1);
-});
-
-/* ---------- 4. Text scramble ----------
-   Each letter cycles through random characters, then settles on the real one,
-   left to right. Screen readers get a hidden plain copy instead.
-   Returns a promise that resolves when the last letter has settled. */
-// Half-width katakana (ｱｲｳ), which are about as wide as Latin letters, plus a few symbols.
-const GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ#%&*+=<>/';
-
-function scramble(el) {
-  return new Promise((resolve) => {
-    const text = el.textContent.trim();
-    el.textContent = text;
-
-    // Measure where each real letter sits, kerning and letter-spacing included,
-    // with the intro's enlarging switched off for a moment (nothing is drawn meanwhile).
-    const box = el.closest('.flyer');
-    const savedTransform = box ? box.style.transform : '';
-    if (box) box.style.transform = 'none';
-    const range = document.createRange();
-    const widths = [...text].map((c, i) => {
-      range.setStart(el.firstChild, i);
-      range.setEnd(el.firstChild, i + 1);
-      const r = range.getBoundingClientRect();
-      if (i === text.length - 1) return r.width;
-      range.setStart(el.firstChild, i + 1);
-      range.setEnd(el.firstChild, i + 2);
-      const diff = range.getBoundingClientRect().left - r.left;   // distance to the next letter
-      return diff > 0 ? diff : r.width;
-    });
-
-    el.innerHTML = `<span class="visually-hidden">${text}</span>` +
-      [...text].map((c) => `<span class="ch" aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
-    const spans = [...el.querySelectorAll('.ch')];
-    // Lock each letter's box to the real letter's exact width and height, so the
-    // random glyphs can't shift the line sideways or push it down.
-    const height = spans[0].getBoundingClientRect().height;
-    spans.forEach((s, i) => { s.style.width = `${widths[i]}px`; s.style.height = `${height}px`; });
-    if (box) box.style.transform = savedTransform;
-
-    // Gentle timing: glyphs change about 8 times a second instead of every frame
-    // (fast flicker is what makes scrambles feel queasy), and letters settle slowly.
-    const swapEvery = 120;                   // ms between glyph changes
-    const perLetter = 90;                    // ms between each letter settling
-    const settleAfter = 700;                 // ms each letter scrambles before settling
-    const start = performance.now();
-    let lastSwap = -Infinity;
-
-    (function frame(now) {
-      if (reduceMotion) {
-        el.style.visibility = '';
-        if (el.nextElementSibling?.classList.contains('caret')) el.nextElementSibling.style.visibility = '';
-        el.textContent = text;
-        resolve();
-        return;
-      }
-      const swap = now - lastSwap >= swapEvery;
-      if (swap) lastSwap = now;
-      let done = true;
-      spans.forEach((s, i) => {
-        if (text[i] === ' ') return;
-        if (now >= start + i * perLetter + settleAfter) {
-          s.textContent = text[i];
-          s.classList.remove('is-scrambling');
-        } else {
-          done = false;
-          if (swap) {
-            s.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-            s.classList.add('is-scrambling');
-          }
-        }
-      });
-      // Only now, with scrambled glyphs in place, does the text become visible.
-      el.style.visibility = 'visible';
-      if (el.nextElementSibling?.classList.contains('caret')) el.nextElementSibling.style.visibility = 'visible';
-      if (done) {
-        el.textContent = text;                 // back to the plain text: exactly the layout it was measured in
-        resolve();
-      } else requestAnimationFrame(frame);
-    })(start);
-  });
-}
-
-/* ---------- 5. Intro ----------
+/* ---------- Intro ----------
    The flyer (eyebrow + name) really lives at the top of About. main.js measures
    that spot, then moves and enlarges the flyer to the middle of the intro screen.
    As you scroll through the intro, the move shrinks back to nothing, so the name
@@ -294,85 +224,19 @@ function bindFlyerListeners() {
   }, { passive: true });
 }
 
-function unlockScroll() { root.classList.remove('is-intro'); }
-// Clicking a nav link during the intro shouldn't feel stuck.
-addEventListener('hashchange', unlockScroll);
-navLinks.forEach((link) => link.addEventListener('click', unlockScroll));
-
-addEventListener('resize', () => {
+function refreshLayout() {
+  measureHeader();
   if (reduceMotion) fitStill();
-  else if (flyerBound) { measure(); placeFlyer(); }
-});
-
-async function runIntro() {
-  if (reduceMotion) {                         // no glide: the CSS shows a still copy instead, the heading stays put
-    root.classList.add('flyer-ready');
-    fitStill();
-    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
-    if (reduceMotion) fitStill();             // again, now in the real fonts
-    return;
-  }
-
-  const deepLink = location.hash && location.hash !== '#top';
-  if (!deepLink) {
-    history.scrollRestoration = 'manual';     // always start at the top, not where you left off
-    scrollTo(0, 0);
-    root.classList.add('is-intro');           // no scrolling until the name has decoded
-    setTimeout(unlockScroll, 8000);           // safety net: never stay locked
-  }
-
-  // At first the screen shows only the wave: the eyebrow, name and cursor stay
-  // invisible until each one's scramble begins.
-  const scrambled = document.querySelectorAll('.flyer [data-scramble], .flyer .caret');
-  if (!deepLink) scrambled.forEach((el) => { el.style.visibility = 'hidden'; });
-
-  // Measure in the real fonts, but don't wait forever for them.
-  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
-  if (reduceMotion) return;
-  measure();
-  placeFlyer();
-  root.classList.add('flyer-ready');
-  bindFlyerListeners();
-
-  if (deepLink) return;                       // arriving at #projects etc.: skip the show
-
-  // Partway through the wave's trace, the eyebrow and then the name decode.
-  await new Promise((r) => setTimeout(r, TRACE_TIME * 0.35));
-  if (reduceMotion) return;
-  const [eyebrow, name] = document.querySelectorAll('.flyer [data-scramble]');
-  const first = scramble(eyebrow);
-  await new Promise((r) => setTimeout(r, 400));
-  if (reduceMotion) return;
-  await Promise.all([first, scramble(name)]);
-  unlockScroll();
-  if (!reduceMotion) {
-    measure();                                // re-check, in case anything shifted
+  else {
+    measure();
     placeFlyer();
+    bindFlyerListeners();
   }
 }
-runIntro();
+new ResizeObserver(refreshLayout).observe(header);
+addEventListener('resize', refreshLayout);
 
-/* ---------- 6. "View" cursor over project images (mouse only) ---------- */
-const cursor = document.querySelector('.cursor');
-const cursorText = cursor.querySelector('.cursor__text');
-
-// With reduced motion it still works; it just appears and moves without animating.
-if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  root.classList.add('has-cursor');
-  addEventListener('pointermove', (event) => {
-    cursor.style.setProperty('--cx', `${event.clientX}px`);
-    cursor.style.setProperty('--cy', `${event.clientY}px`);
-  });
-  document.querySelectorAll('.project__media').forEach((media) => {
-    media.addEventListener('pointerenter', () => {
-      cursorText.textContent = media.dataset.cursor || 'View';
-      cursor.classList.add('is-visible');
-    });
-    media.addEventListener('pointerleave', () => cursor.classList.remove('is-visible'));
-  });
-}
-
-/* ---------- 7. Numbers that count up ---------- */
+/* ---------- Numbers that count up ---------- */
 const counters = document.querySelectorAll('[data-count]');
 let countObserver = null;
 
@@ -400,7 +264,7 @@ if (!reduceMotion) {
   counters.forEach((el) => countObserver.observe(el));
 }
 
-/* ---------- 8. The closing line ---------- */
+/* ---------- The closing line ---------- */
 const endLine = document.querySelector('.end-line');
 if (reduceMotion) {
   endLine.classList.add('is-drawn');
@@ -412,20 +276,22 @@ if (reduceMotion) {
   }, { threshold: 0.1 }).observe(endLine);
 }
 
-/* ---------- 9. React if Reduce Motion is toggled while the page is open ---------- */
-reduceMotionQuery.addEventListener('change', () => {
-  reduceMotion = reduceMotionQuery.matches;
+/* ---------- The Motion button, and the device's Reduce Motion setting changing ---------- */
+motion.addEventListener('click', () => {
+  motionRequested = !motionRequested;
+  try { localStorage.setItem('motion', motionRequested ? 'on' : 'off'); } catch {}
+  changeMotion();
+});
+reduceMotionQuery.addEventListener('change', changeMotion);
+function changeMotion() {
+  reduceMotion = syncMotion();
   startWaves(false);
   if (reduceMotion) {
-    unlockScroll();
     root.classList.add('flyer-ready');
     flyer.style.transform = '';
     flyer.style.removeProperty('--p');
     flyer.classList.remove('is-moving');
     intro.style.removeProperty('--p');
-    document.querySelectorAll('.flyer [data-scramble], .flyer .caret').forEach((el) => {
-      el.style.visibility = '';
-    });
     fitStill();
     if (countObserver) countObserver.disconnect();
     counters.forEach((el) => { el.textContent = el.dataset.count; });
@@ -435,9 +301,9 @@ reduceMotionQuery.addEventListener('change', () => {
     placeFlyer();
     bindFlyerListeners();
   }
-});
+}
 
-/* ---------- 10. Skills ticker pause button ----------
+/* ---------- Skills ticker pause button ----------
    The label stays "Pause the skills ticker"; aria-pressed="true" tells screen
    readers it's paused, and the icon swaps to a play triangle. */
 const ticker = document.querySelector('.ticker');
@@ -447,3 +313,61 @@ tickerToggle.addEventListener('click', () => {
   const paused = ticker.classList.toggle('is-paused');
   tickerToggle.setAttribute('aria-pressed', String(paused));
 });
+
+/* ---------- Language ----------
+   URL choice, saved preference, then English. */
+const langToggle = document.querySelector('.lang-toggle');
+const langStatus = document.getElementById('lang-status');
+function applyLanguage(lang, announce = false) {
+  strings = lang === 'ja' ? jaStrings : enStrings;
+  root.lang = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (strings[key]) el.textContent = strings[key];
+  });
+  // Text kept in an attribute, written as "attribute:label", such as "alt:about.photo".
+  document.querySelectorAll('[data-i18n-attr]').forEach((el) => {
+    const [attribute, key] = el.dataset.i18nAttr.split(':');
+    if (strings[key]) el.setAttribute(attribute, strings[key]);
+  });
+  // Link each Japanese-only "英語のみ" note to its project button for screen readers.
+  document.querySelectorAll('[data-ja-note]').forEach((el) => {
+    if (lang === 'ja') el.setAttribute('aria-describedby', el.dataset.jaNote);
+    else el.removeAttribute('aria-describedby');
+  });
+
+  updateToggleLabel();                       // the light/dark button's label
+
+  // The button always offers the other language, labeled in that target language.
+  langToggle.textContent = lang === 'ja' ? 'EN' : 'JP';
+  langToggle.lang = lang === 'ja' ? 'en' : 'ja';
+  langToggle.setAttribute('aria-label', lang === 'ja' ? 'Switch to English (EN)' : '日本語に切り替え (JP)');
+
+  if (announce && langStatus) {
+    langStatus.textContent = lang === 'ja' ? '日本語に切り替えました' : 'Switched to English';
+  }
+
+  refreshLayout();
+}
+
+langToggle.addEventListener('click', () => {
+  const next = root.lang === 'ja' ? 'en' : 'ja';
+  applyLanguage(next, true);
+  try { localStorage.setItem('lang', next); } catch (e) { /* storage blocked: still switches */ }
+  // If the visitor arrived via ?lang=..., update the URL so refreshing keeps their new choice.
+  const params = new URLSearchParams(location.search);
+  if (params.has('lang')) {
+    params.set('lang', next);
+    history.replaceState(null, '', `${location.pathname}?${params}${location.hash}`);
+  }
+});
+
+// Pick the starting language: URL ?lang=ja|en first, then saved choice, otherwise English.
+const urlLang = new URLSearchParams(location.search).get('lang');
+let savedLang = null;
+try { savedLang = localStorage.getItem('lang'); } catch (e) { /* storage blocked: start in English */ }
+const initialLang = (urlLang === 'ja' || urlLang === 'en') ? urlLang : (savedLang === 'ja' ? 'ja' : 'en');
+applyLanguage(initialLang);
+root.classList.add('flyer-ready');
+document.fonts.ready.then(refreshLayout);

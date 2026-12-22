@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="still">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Micah Travisano · Front-end Developer in Tokyo</title>
-  <meta name="description" content="Portfolio of Micah Travisano, a front-end developer in Tokyo.">
+  <title data-i18n="page.title">Micah Travisano · Front-end Developer in Tokyo</title>
+  <meta name="description" content="Portfolio of Micah Travisano, a front-end developer in Tokyo." data-i18n-attr="content:page.description">
   <meta name="color-scheme" content="dark light">
 
   <!-- Runs before the page draws:
@@ -25,29 +25,28 @@
 </head>
 <body>
 
-<a class="skip-link" href="#main">Skip to Content</a>
-
-<!-- The background wave, drawn by main.js. Decorative, so hidden from screen readers. -->
-<canvas class="wave" aria-hidden="true"></canvas>
-
-<!-- The lime "View" circle that follows the mouse over project images. -->
-<div class="cursor" aria-hidden="true"><span class="cursor__text">View</span></div>
+<a class="skip-link" href="#about" data-i18n="skip.link">Skip to Content</a>
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="logo" href="#top" aria-label="mtravisano.io, back to top">
+    <a class="logo" href="#top" aria-label="mtravisano.io, back to top" data-i18n-attr="aria-label:logo.label">
       <svg class="logo__mark" viewBox="0 0 512 512" width="28" height="28" aria-hidden="true" focusable="false">
         <rect width="512" height="512" rx="112"/>
-        <path d="M 318.5 185.9 A 118 118 0 1 1 193.5 185.9"/>
-        <line x1="256" y1="106" x2="256" y2="286"/>
+        <path d="M152 215V161a52 52 0 0 1 104 0v54M256 161a52 52 0 0 1 104 0v54M152 305h208M200 395h112"/>
       </svg>
       <span class="logo__text">mtravisano.io</span>
     </a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#contact">Contact</a>
+    <nav class="site-nav" aria-label="Main" data-i18n-attr="aria-label:nav.label">
+      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
     </nav>
+    <button class="motion" type="button" aria-pressed="false" disabled>
+      <span data-i18n="motion">Motion</span>
+      <span class="motion-state" aria-hidden="true"></span>
+    </button>
+    <!-- The language button. main.js changes its text to the language you can switch to. -->
+    <button class="lang-toggle" type="button" lang="ja" aria-label="日本語に切り替え (JP)">JP</button>
     <!-- The label is updated by main.js to say what pressing it will do. -->
     <button class="theme-toggle" type="button" aria-label="Switch to light mode">
       <svg class="icon icon--sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
@@ -67,48 +66,49 @@
        An empty first screen. The name you see in the middle of it is really the
        About heading below, moved up here by main.js; as you scroll, it glides
        down and to the left into its real place. -->
-  <section class="intro" id="top" aria-label="Intro">
-    <!-- A still copy of the name for reduced motion (and no JavaScript): the same
+  <section class="intro" id="top" aria-label="Intro" data-i18n-attr="aria-label:intro.label">
+    <canvas class="wave" aria-hidden="true"></canvas>
+    <!-- A still copy of the name for when motion is off (or no JavaScript): the same
          first screen, just without the glide. Screen readers skip it; they read
          the real heading in About. -->
     <div class="intro__still" aria-hidden="true">
-      <p class="eyebrow">Front-end Developer · Tokyo</p>
+      <p class="eyebrow" data-i18n="intro.eyebrow">Front-end Developer · Tokyo</p>
       <p class="section__title section__title--name intro__name">
         <span class="section__num">01</span>
-        <span>Micah Travisano<span class="caret"></span></span>
+        <span><span data-i18n="name">Micah Travisano</span><span class="caret"></span></span>
       </p>
     </div>
-    <p class="intro__hint" aria-hidden="true"><span>Scroll</span></p>
+    <p class="intro__hint" aria-hidden="true"><span data-i18n="intro.scroll">Scroll</span></p>
   </section>
 
   <!-- ============ 01 · ABOUT ============ -->
-  <section class="section about-section" id="about" aria-labelledby="about-h">
+  <section class="section about-section" id="about" tabindex="-1" aria-labelledby="about-h">
     <div class="container">
       <div class="flyer">
-        <p class="eyebrow" data-scramble>Front-end Developer · Tokyo</p>
+        <p class="eyebrow" data-i18n="intro.eyebrow">Front-end Developer · Tokyo</p>
         <h1 id="about-h" class="section__title section__title--name">
           <span class="section__num" aria-hidden="true">01</span>
-          <span><span class="name" data-scramble>Micah Travisano</span><span class="caret" aria-hidden="true"></span></span>
+          <span><span class="name" data-i18n="name">Micah Travisano</span><span class="caret" aria-hidden="true"></span></span>
         </h1>
       </div>
 
       <div class="about">
         <div class="about__text">
-          <p class="about__lead">I build clean, responsive websites with HTML, CSS and JavaScript, and I care about the details: how a layout holds up on a phone, how a button feels when you hover over it, and whether everyone can use it.</p>
-          <p>I made my first web page in 2000, when I was 12, and I've been building sites ever since, from table layouts and iframes to CSS Grid and modern, accessible code. My Retro project is part of that story: It's my 2010 portfolio, rebuilt from the ground up.</p>
-          <p>In December 2026, I graduated with distinction from Temple University, Japan Campus, with a B.A. in Asian Studies. I speak English and basic Japanese, which I'm still studying, and I'm looking for a role in front-end development or UI/UX design.</p>
-          <p>My handle, <b>twoHumpStack</b>, is camelCase with two humps, like a Bactrian camel. I live in Tokyo with my wife and our three black cats, named after Undertale and Deltarune characters: Asriel is the calm one, Ralsei is a gremlin who never stops moving, and Susie is a scaredy-cat.</p>
+          <p class="about__lead" data-i18n="about.first">I build responsive websites with HTML, CSS and JavaScript. I care about the details that make a site easier to use, like text that stays readable when enlarged, buttons that are easy to tap and motion you can turn off.</p>
+          <p data-i18n="about.second">I made my first web page in 2000, when I was 12, and I've been building sites ever since, from table layouts and iframes to CSS Grid and modern, accessible code. My Retro project is part of that story: It's my 2010 portfolio, rebuilt from the ground up.</p>
+          <p data-i18n="about.third">In December 2026, I graduated with distinction from Temple University, Japan Campus, with a B.A. in Asian Studies. I speak English and basic Japanese, which I'm still studying, and I'm looking for a role in front-end development or UI/UX design.</p>
+          <p><span data-i18n="about.fourth.before">My handle, </span><b>twoHumpStack</b><span data-i18n="about.fourth.after">, is camelCase with two humps, like a Bactrian camel. I live in Tokyo with my wife and our three black cats, named after Undertale and Deltarune characters: Asriel is the calm one, Ralsei is a gremlin who never stops moving, and Susie is a scaredy-cat.</span></p>
         </div>
-        <img class="about__photo" src="images/about/micah.jpg" width="600" height="600" loading="lazy"
-             alt="Micah holding Asriel, a black cat, who is dressed as Ralsei in a green hat, round glasses and a pink scarf.">
+        <img class="about__photo" src="images/about/cats.svg" width="400" height="400"
+             alt="Three black cats watching the Tokyo skyline." data-i18n-attr="alt:about.photo">
       </div>
 
       <div class="skills-head">
-        <h2 class="about__subtitle" id="skills-h">Skills</h2>
+        <h2 class="about__subtitle" id="skills-h" data-i18n="skills.title">Skills</h2>
         <!-- Pauses the moving list for keyboard and touch users (mouse users can also
-             just hover). main.js handles pressing it; hidden with Reduce Motion, when
+             just hover). main.js handles pressing it; hidden when motion is off, as
              nothing moves. -->
-        <button class="ticker-toggle" type="button" aria-label="Pause the skills ticker">
+        <button class="ticker-toggle" type="button" aria-label="Pause the skills ticker" data-i18n-attr="aria-label:skills.pause">
           <svg class="icon icon--pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14"/></svg>
           <svg class="icon icon--play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z"/></svg>
         </button>
@@ -118,28 +118,28 @@
       <div class="ticker">
         <div class="ticker__track">
           <ul class="ticker__list" aria-labelledby="skills-h">
-            <li>HTML</li><li>CSS Grid</li><li>Flexbox</li><li>Responsive Design</li><li>JavaScript</li><li>Accessibility</li><li>Figma</li><li>VS Code</li><li>Git</li>
+            <li>HTML</li><li>CSS Grid</li><li>Flexbox</li><li data-i18n="skills.responsive">Responsive Design</li><li>JavaScript</li><li data-i18n="skills.accessibility">Accessibility</li><li>Figma</li><li>VS Code</li><li>Git</li>
           </ul>
           <ul class="ticker__list" aria-hidden="true">
-            <li>HTML</li><li>CSS Grid</li><li>Flexbox</li><li>Responsive Design</li><li>JavaScript</li><li>Accessibility</li><li>Figma</li><li>VS Code</li><li>Git</li>
+            <li>HTML</li><li>CSS Grid</li><li>Flexbox</li><li data-i18n="skills.responsive">Responsive Design</li><li>JavaScript</li><li data-i18n="skills.accessibility">Accessibility</li><li>Figma</li><li>VS Code</li><li>Git</li>
           </ul>
         </div>
       </div>
 
       <!-- Numbers: main.js counts each one up from 0 when it scrolls into view.
            Screen readers get the hidden final value instead of the counting. -->
-      <div class="stats" role="group" aria-label="By the Numbers">
+      <div class="stats" role="group" aria-label="By the Numbers" data-i18n-attr="aria-label:stats.label">
         <div class="stat">
-          <p class="stat__label">Years Building Websites</p>
+          <p class="stat__label" data-i18n="stats.years">Years Building Websites</p>
           <p class="stat__num"><span aria-hidden="true"><span data-count="26">26</span>+</span><span class="visually-hidden">26+</span></p>
         </div>
         <div class="stat">
           <!-- Tenten's own count; update it as the dictionary grows. -->
-          <p class="stat__label">Sound Effects in Tenten SFX</p>
+          <p class="stat__label" data-i18n="stats.sfx">Sound Effects in Tenten SFX</p>
           <p class="stat__num"><span aria-hidden="true" data-count="135">135</span><span class="visually-hidden">135</span></p>
         </div>
         <div class="stat">
-          <p class="stat__label">Black Cats Supervising</p>
+          <p class="stat__label" data-i18n="stats.cats">Black Cats as Site Supervisors</p>
           <p class="stat__num"><span aria-hidden="true" data-count="3">3</span><span class="visually-hidden">3</span></p>
         </div>
       </div>
@@ -151,53 +151,56 @@
        swings to a different one when hovered (--hover). -->
   <section class="section" id="projects" aria-labelledby="projects-h">
     <div class="container">
-      <h2 id="projects-h" class="section__title"><span class="section__num" aria-hidden="true">02</span>Projects</h2>
+      <h2 id="projects-h" class="section__title"><span class="section__num" aria-hidden="true">02</span><span data-i18n="projects.title">Projects</span></h2>
 
       <div class="projects">
 
         <article class="project">
           <!-- The image is a mouse shortcut to the live site; keyboard and
                screen-reader users get the same link from the buttons below. -->
-          <a class="project__media" href="https://tenten.mtravisano.io/" tabindex="-1" aria-hidden="true" data-cursor="View">
+          <a class="project__media" href="https://tenten.mtravisano.io/" tabindex="-1" aria-hidden="true">
             <img src="images/projects/tenten-sfx.jpg" width="1280" height="800" loading="lazy" alt="">
           </a>
           <p class="project__num" aria-hidden="true">01</p>
           <h3 class="project__title">Tenten SFX</h3>
-          <ul class="tags" aria-label="Built with"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
-          <p>A Japanese-to-English dictionary of sound effects from anime, manga, fiction and everyday Japanese. Browse by katakana, or search in either language.</p>
-          <p class="project__did"><strong>What I did:</strong> It started as a broken old SFX page I'd saved. I turned it into a searchable dictionary: I set the scope, named it, chose the opal look and decided the features. I built it with Claude as a pair programmer, published it on GitHub Pages under my own domain, and I'm extending it myself.</p>
+          <ul class="tags" aria-label="Built with" data-i18n-attr="aria-label:projects.builtwith"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+          <p data-i18n="projects.tenten.about">A Japanese-to-English dictionary of sound effects from anime, manga, fiction and everyday Japanese. Browse by katakana, or search in either language.</p>
+          <p class="project__did"><strong data-i18n="projects.did">What I did: </strong><span data-i18n="projects.tenten.did">It started as a broken old SFX page I'd saved. I turned it into a searchable dictionary: I set the scope, named it, chose the opal look and decided the features. I built it with Claude as a pair programmer, published it on GitHub Pages under my own domain, and I'm extending it myself.</span></p>
           <ul class="project__links">
-            <li><a class="button button--primary button--small" href="https://tenten.mtravisano.io/">Live Site</a></li>
-            <li><a class="button button--ghost button--small" href="https://github.com/twoHumpStack/tenten-sfx">Code on GitHub</a></li>
+            <li><a class="button button--primary button--small" href="https://tenten.mtravisano.io/" hreflang="en" data-ja-note="tenten-lang-note" data-i18n="projects.live">Live Site</a></li>
+            <!-- Shown only in Japanese (see .only-ja in style.css): the site itself is in English. -->
+            <li class="only-ja"><span class="lang-note" id="tenten-lang-note">英語のみ</span></li>
+            <li><a class="button button--ghost button--small" href="https://github.com/twoHumpStack/tenten-sfx" data-i18n="projects.code">Code on GitHub</a></li>
           </ul>
         </article>
 
         <article class="project">
-          <a class="project__media" href="https://retro.mtravisano.io/" tabindex="-1" aria-hidden="true" data-cursor="View">
+          <a class="project__media" href="https://retro.mtravisano.io/" tabindex="-1" aria-hidden="true">
             <img src="images/projects/mtravisano-io-before-after.jpg" width="1600" height="1000" loading="lazy" alt="">
           </a>
           <p class="project__num" aria-hidden="true">02</p>
           <h3 class="project__title">Retro</h3>
-          <ul class="tags" aria-label="Built with"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
-          <p>My 2010 portfolio, which never quite worked on phones, rebuilt with modern, accessible HTML, CSS and JavaScript while keeping the original design. The image shows the same page on a phone, before and after.</p>
-          <p class="project__did"><strong>What I did:</strong> I designed the original site around 2010 and made every design decision in the rebuild: the layout, the colors, how the menus behave and what to keep. I built it with Claude as a pair programmer, and learned modern CSS Grid, Flexbox and responsive design along the way.</p>
+          <ul class="tags" aria-label="Built with" data-i18n-attr="aria-label:projects.builtwith"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+          <p data-i18n="projects.retro.about">My 2010 portfolio, which never quite worked on phones, rebuilt with modern, accessible HTML, CSS and JavaScript while keeping the original design. The original layout occupies just the upper left of the phone screen. The rebuilt version fills the available width.</p>
+          <p class="project__did"><strong data-i18n="projects.did">What I did: </strong><span data-i18n="projects.retro.did">I designed the original site around 2010 and made every design decision in the rebuild: the layout, the colors, how the menus behave and what to keep. I built it with Claude as a pair programmer, and learned modern CSS Grid, Flexbox and responsive design along the way.</span></p>
           <ul class="project__links">
-            <!-- Not live yet: this works once retro.mtravisano.io is hosted. -->
-            <li><a class="button button--primary button--small" href="https://retro.mtravisano.io/">Live Site</a></li>
+            <li><a class="button button--primary button--small" href="https://retro.mtravisano.io/" hreflang="en" data-ja-note="retro-lang-note" data-i18n="projects.live">Live Site</a></li>
+            <!-- Shown only in Japanese (see .only-ja in style.css): the site itself is in English. -->
+            <li class="only-ja"><span class="lang-note" id="retro-lang-note">英語のみ</span></li>
           </ul>
         </article>
 
         <article class="project">
-          <a class="project__media" href="#top" tabindex="-1" aria-hidden="true" data-cursor="You're Here">
+          <div class="project__media">
             <img src="images/projects/mtravisano-io.jpg" width="1280" height="800" loading="lazy" alt="">
-          </a>
+          </div>
           <p class="project__num" aria-hidden="true">03</p>
           <h3 class="project__title">mtravisano.io</h3>
-          <ul class="tags" aria-label="Built with"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas</li></ul>
-          <p>This portfolio: a responsive one-page site with light and dark themes that follow your device, a hand-drawn wave in the background, and effects that switch off if you prefer less motion. No frameworks.</p>
-          <p class="project__did"><strong>What I did:</strong> I chose the direction, from the Graphite and Lime palette to the geometric type, the dark and light modes and the effects, and reviewed every detail. I built it with Claude as a pair programmer.</p>
+          <ul class="tags" aria-label="Built with" data-i18n-attr="aria-label:projects.builtwith"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas</li></ul>
+          <p data-i18n="projects.portfolio.about">This bilingual portfolio uses plain HTML, CSS and JavaScript. You can switch languages, choose a light or dark theme and control motion independently.</p>
+          <p class="project__did"><strong data-i18n="projects.did">What I did: </strong><span data-i18n="projects.portfolio.did">I chose the graphite and lime palette, geometric type and overlapping cards. I wanted the cards to come forward when navigating by keyboard as well as by mouse.</span></p>
           <ul class="project__links">
-            <li><span class="button button--ghost button--small button--static">You're Looking at It</span></li>
+            <li><span class="button button--ghost button--small button--static" data-i18n="projects.here">You're Looking at It</span></li>
           </ul>
         </article>
 
@@ -208,9 +211,9 @@
   <!-- ============ 03 · CONTACT ============ -->
   <section class="section" id="contact" aria-labelledby="contact-h">
     <div class="container">
-      <h2 id="contact-h" class="section__title"><span class="section__num" aria-hidden="true">03</span>Contact</h2>
-      <p class="contact__lead">I'm looking for my first role in tech in Tokyo: front-end development or UI/UX design, or a support role on the way there. If my work fits what you're building, I'd love to hear from you.</p>
-      <p class="contact__langs"><strong>Languages:</strong> English (Native) · Japanese (Basic, Studying)</p>
+      <h2 id="contact-h" class="section__title"><span class="section__num" aria-hidden="true">03</span><span data-i18n="contact.title">Contact</span></h2>
+      <p class="contact__lead" data-i18n="contact.lead">I'm looking for a role in tech in Tokyo: front-end development or UI/UX design, or a support role on the way there. If my work fits what you're building, I'd love to hear from you.</p>
+      <p class="contact__langs"><strong data-i18n="contact.languages">Languages: </strong><span data-i18n="contact.languages.list">English (Native) · Japanese (Basic, Studying)</span></p>
 
       <ul class="social">
         <li><a href="https://github.com/twoHumpStack" rel="me">GitHub</a></li>
@@ -220,19 +223,17 @@
       <!-- Each circle's dashed outline is its ::before, which spins slowly. -->
       <ul class="circles">
         <li>
-          <!-- Set up micah@mtravisano.io in Proton before this goes live. -->
           <a class="circle" href="mailto:micah@mtravisano.io">
             <svg class="icon" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-            <span class="circle__label">Email Me</span>
+            <span class="circle__label" data-i18n="contact.email">Email Me</span>
             <span class="circle__detail">micah@mtravisano.io</span>
           </a>
         </li>
         <li>
-          <!-- Save your résumé as resume.pdf in this folder. -->
-          <a class="circle circle--reverse" href="resume.pdf" download>
+          <a class="circle circle--reverse" href="resume.pdf" hreflang="en" download>
             <svg class="icon" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            <span class="circle__label">Résumé</span>
-            <span class="circle__detail">Download PDF</span>
+            <span class="circle__label" data-i18n="contact.resume">Résumé</span>
+            <span class="circle__detail" data-i18n="contact.download">Download PDF</span>
           </a>
         </li>
       </ul>
@@ -244,12 +245,20 @@
 
 <footer class="site-footer">
   <div class="container">
-    <p>© 2026 Micah Travisano · Hand-written HTML, CSS and JavaScript, built with Claude.</p>
+    <details>
+      <summary data-i18n="credit">How I built this site.</summary>
+      <p data-i18n="process">I chose the visual direction and reviewed the details. I used Claude for much of the initial coding and Codex to explore accessibility improvements.</p>
+    </details>
+    <p data-i18n="footer.text">© 2026 Micah Travisano.</p>
   </div>
   <!-- The closing line, at the very bottom: draws itself across when it comes into view. -->
   <div class="end-line" aria-hidden="true"></div>
 </footer>
 
+<p class="visually-hidden" role="status" aria-live="polite" id="lang-status"></p>
+
+<script src="lang/en.js"></script>
+<script src="lang/ja.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
