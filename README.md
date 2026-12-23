@@ -9,8 +9,9 @@ The portfolio of Micah Travisano, a front-end developer in Tokyo.
 - **Light and dark themes** that follow your device's setting, with a toggle that remembers your
   choice.
 - **English and Japanese** with a saved preference and direct links using `?lang=en` or `?lang=ja`.
-- **Optional motion** including an animated intro wave, a scrolling skills list, and rotating
-  contact rings. Motion starts off and the device’s Reduce Motion setting takes priority.
+- **Motion you can turn off**: the name decodes through half-width katakana over an animated wave,
+  the skills list scrolls and the contact rings rotate. The Motion button stops all of it, and the
+  device’s Reduce Motion setting takes priority.
 - **Keyboard navigation** with a skip link, visible focus rings and overlapping cards that
   come forward on focus.
 

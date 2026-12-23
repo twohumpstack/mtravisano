@@ -317,6 +317,7 @@ html:not(.js) .lang-toggle { display: none; }   /* needs main.js to work */
 }
 .motion[aria-pressed="true"]::before { background: currentColor; }
 .motion:disabled, html:not(.js) .theme-toggle { display: none; }
+.motion-state { min-width: 1.6em; text-align: left; }   /* same width for On and Off, so the header holds still */
 .motion-state::after { content: "Off"; }
 .motion[aria-pressed="true"] .motion-state::after { content: "On"; }
 :lang(ja).motion .motion-state::after { content: "オフ"; }
@@ -437,6 +438,12 @@ html.js:not(.flyer-ready) .flyer { visibility: hidden; }   /* hidden for the ins
   animation: blink 1.1s steps(1) infinite;
 }
 @keyframes blink { 50% { opacity: 0; } }
+
+/* The scramble: main.js wraps each letter in a span and fixes its size,
+   so swapping in random characters never makes the line move. */
+.flyer .is-scrambled { white-space: nowrap; }
+[data-scramble] .ch { display: inline-block; text-align: center; vertical-align: top; }
+[data-scramble] .ch.is-scrambling { color: var(--accent-ink); }
 
 /* ---------- Skills ticker ---------- */
 .ticker {
@@ -779,7 +786,7 @@ html.js .end-line.is-drawn { transform: scaleX(1); }
 .site-footer p { margin: 0; }
 
 /* ---------- 11. Motion preferences ---------- */
-/* Motion off (the default, and always when the device asks for less motion): the same page in the
+/* Motion off (the visitor's choice, and always when the device asks for less motion): the same page in the
    same places, just still. No intro glide, no smooth scrolling, no spinning,
    swinging or blinking; the wave is drawn once and the numbers show their totals. */
 html.still { scroll-behavior: auto; }

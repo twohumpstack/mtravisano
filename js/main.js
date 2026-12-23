@@ -3,8 +3,8 @@ const root = document.documentElement;
 const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motion = document.querySelector('.motion');
 let strings = enStrings;
-let motionRequested = false;
-try { motionRequested = localStorage.getItem('motion') === 'on' } catch {}
+let motionRequested = true;                  // on, unless the visitor switched it off
+try { motionRequested = localStorage.getItem('motion') !== 'off' } catch {}
 function syncMotion() {
   const active = motionRequested && !reduceMotionQuery.matches;
   root.classList.toggle('still', !active);
@@ -164,6 +164,7 @@ const still = document.querySelector('.intro__still');
 let geo = null;                              // measurements, refreshed on resize
 let scrollRaf = false;
 let flyerBound = false;
+let blend = null;                            // set while the name eases into place after Motion is switched on
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);   // eases in and out
@@ -201,10 +202,19 @@ function measure() {
   };
 }
 
+// How far through the glide the page is scrolled: 0 at the top, 1 once the name has landed.
+const glideProgress = () => smooth(Math.min(Math.max(scrollY / geo.distance, 0), 1));
+
 function placeFlyer() {
   scrollRaf = false;
   if (!geo || reduceMotion) return;
-  const p = smooth(Math.min(Math.max(scrollY / geo.distance, 0), 1));
+  let p = glideProgress();
+  if (blend) {
+    const t = Math.min((performance.now() - blend.start) / 500, 1);
+    p = lerp(blend.from, p, smooth(t));
+    if (t < 1) { scrollRaf = true; requestAnimationFrame(placeFlyer); }
+    else blend = null;
+  }
   const x = lerp(geo.startX, geo.x, p) - geo.x;
   const y = lerp(geo.startY, geo.y, p) - geo.y;
   const s = lerp(geo.scale, 1, p);
@@ -233,6 +243,127 @@ function refreshLayout() {
     bindFlyerListeners();
   }
 }
+
+/* ---------- Text scramble ----------
+   The eyebrow and name decode letter by letter: each letter cycles through random
+   characters, then settles, left to right. Screen readers get a hidden plain copy.
+   It plays when the page opens and when Motion is switched on at the top. */
+// Half-width katakana (ｱｲｳ), which are about as wide as Latin letters, plus a few symbols.
+const GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ#%&*+=<>/';
+const scrambleParts = flyer.querySelectorAll('[data-scramble], .caret');
+let scrambleRun = 0;                         // goes up by one to cancel a scramble in progress
+
+function stopScramble() {
+  scrambleRun += 1;
+  scrambleParts.forEach((el) => {
+    el.style.visibility = '';
+    el.classList.remove('is-scrambled');
+    if (el.dataset.i18n) el.textContent = strings[el.dataset.i18n];
+  });
+}
+
+function scramble(el, run) {
+  const caret = el.nextElementSibling?.classList.contains('caret') ? el.nextElementSibling : null;
+  const show = () => { el.style.visibility = ''; if (caret) caret.style.visibility = ''; };
+  const text = el.textContent.trim();
+  el.textContent = text;
+
+  // Measure where each real letter sits, kerning and letter-spacing included,
+  // with the intro's enlarging switched off for a moment (nothing is drawn meanwhile).
+  const savedTransform = flyer.style.transform;
+  flyer.style.transform = 'none';
+  const range = document.createRange();
+  const boxes = [...text].map((c, i) => {
+    range.setStart(el.firstChild, i);
+    range.setEnd(el.firstChild, i + 1);
+    return range.getBoundingClientRect();
+  });
+  // Very large text can wrap onto two lines. Leave it plain, so the line breaks can't change.
+  if (boxes[boxes.length - 1].top - boxes[0].top > boxes[0].height / 2) {
+    flyer.style.transform = savedTransform;
+    show();
+    return;
+  }
+  // Each letter runs to the start of the next one, and the last to the end of the line.
+  const lineEnd = el.classList.contains('name') ? el.getBoundingClientRect().right : boxes[boxes.length - 1].right;
+  const widths = boxes.map((box, i) => (i < boxes.length - 1 ? boxes[i + 1].left : lineEnd) - box.left);
+
+  const plain = document.createElement('span');
+  plain.className = 'visually-hidden';
+  plain.textContent = text;
+  const spans = [...text].map((c) => {
+    const span = document.createElement('span');
+    span.className = 'ch';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = c === ' ' ? '\u00a0' : c;
+    return span;
+  });
+  el.replaceChildren(plain, ...spans);
+  el.classList.add('is-scrambled');
+  // Lock each letter's box to the real letter's size, so the random characters
+  // can't shift the line sideways or push it down.
+  const height = spans[0].getBoundingClientRect().height;
+  spans.forEach((s, i) => { s.style.width = `${widths[i]}px`; s.style.height = `${height}px`; });
+  flyer.style.transform = savedTransform;
+
+  // Gentle timing: characters change about 8 times a second, and letters settle slowly.
+  const swapEvery = 120;                     // ms between character changes
+  const perLetter = 90;                      // ms between each letter settling
+  const settleAfter = 700;                   // ms each letter scrambles before settling
+  const start = performance.now();
+  let lastSwap = -Infinity;
+
+  (function frame() {
+    if (run !== scrambleRun) return;         // canceled: stopScramble has already put the text back
+    const now = performance.now();
+    const swap = now - lastSwap >= swapEvery;
+    if (swap) lastSwap = now;
+    let done = true;
+    spans.forEach((s, i) => {
+      if (text[i] === ' ') return;
+      if (now >= start + i * perLetter + settleAfter) {
+        s.textContent = text[i];
+        s.classList.remove('is-scrambling');
+      } else {
+        done = false;
+        if (swap) {
+          s.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+          s.classList.add('is-scrambling');
+        }
+      }
+    });
+    show();                                  // only now, with scrambled letters in place
+    if (done) {
+      el.textContent = text;                 // back to plain text: exactly the layout it was measured in
+      el.classList.remove('is-scrambled');
+    } else requestAnimationFrame(frame);
+  })();
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The eyebrow decodes first, then the name.
+async function playScramble(hideName = false) {
+  stopScramble();
+  const run = scrambleRun;
+  const [eyebrow, name] = flyer.querySelectorAll('[data-scramble]');
+  if (hideName) [name, name.nextElementSibling].forEach((el) => { el.style.visibility = 'hidden'; });
+  scramble(eyebrow, run);
+  await wait(400);
+  if (run === scrambleRun) scramble(name, run);
+}
+
+// When the page opens: the wave starts alone, then the name decodes over it.
+async function openingScramble() {
+  if (reduceMotion || (location.hash && location.hash !== '#top')) return;
+  const run = scrambleRun;
+  scrambleParts.forEach((el) => { el.style.visibility = 'hidden'; });
+  await Promise.all([wait(TRACE_TIME * 0.35), Promise.race([document.fonts.ready, wait(1500)])]);
+  if (run !== scrambleRun) return;           // the language or Motion was switched meanwhile
+  if (scrollY > innerHeight / 2) stopScramble();   // already scrolled past: just show the name
+  else playScramble(true);
+}
+
 new ResizeObserver(refreshLayout).observe(header);
 addEventListener('resize', refreshLayout);
 
@@ -284,9 +415,17 @@ motion.addEventListener('click', () => {
 });
 reduceMotionQuery.addEventListener('change', changeMotion);
 function changeMotion() {
+  const wasStill = reduceMotion;
   reduceMotion = syncMotion();
+  if (reduceMotion === wasStill) return;
   startWaves(false);
+  stopScramble();
   if (reduceMotion) {
+    // Partway down the intro, the name goes back to its resting place. A quick fade
+    // softens that without moving anything.
+    const p = geo ? glideProgress() : 0;
+    if (p > 0 && p < 1) [still, flyer].forEach((el) => el.animate({ opacity: [0, 1] }, 250));
+    blend = null;
     root.classList.add('flyer-ready');
     flyer.style.transform = '';
     flyer.style.removeProperty('--p');
@@ -298,8 +437,13 @@ function changeMotion() {
     endLine.classList.add('is-drawn');
   } else {
     measure();
+    // The name eases to its place in the glide from whichever resting place is nearer:
+    // the middle of the intro or the About heading. At the top it's already there.
+    const p = glideProgress();
+    blend = p > 0 && p < 1 ? { from: p < 0.5 ? 0 : 1, start: performance.now() } : null;
     placeFlyer();
     bindFlyerListeners();
+    if (p < 0.05) playScramble();
   }
 }
 
@@ -337,6 +481,7 @@ function applyLanguage(lang, announce = false) {
     else el.removeAttribute('aria-describedby');
   });
 
+  stopScramble();                            // a scramble in progress would still be in the old language
   updateToggleLabel();                       // the light/dark button's label
 
   // The button always offers the other language, labeled in that target language.
@@ -369,5 +514,6 @@ let savedLang = null;
 try { savedLang = localStorage.getItem('lang'); } catch (e) { /* storage blocked: start in English */ }
 const initialLang = (urlLang === 'ja' || urlLang === 'en') ? urlLang : (savedLang === 'ja' ? 'ja' : 'en');
 applyLanguage(initialLang);
+openingScramble();
 root.classList.add('flyer-ready');
 document.fonts.ready.then(refreshLayout);

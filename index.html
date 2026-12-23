@@ -9,13 +9,17 @@
 
   <!-- Runs before the page draws:
        1. adds class="js" so the CSS knows the intro can play;
-       2. applies a saved light/dark choice, so there's no flash of the wrong colors. -->
+       2. applies a saved light/dark choice, so there's no flash of the wrong colors;
+       3. turns motion on, unless the visitor switched it off or their device asks for less. -->
   <script>
     document.documentElement.classList.add('js');
     try {
       const saved = localStorage.getItem('theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
     } catch (e) { /* storage blocked: just follow the device */ }
+    let motionOff = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { motionOff = motionOff || localStorage.getItem('motion') === 'off'; } catch (e) { /* storage blocked */ }
+    document.documentElement.classList.toggle('still', motionOff);
   </script>
 
   <link rel="stylesheet" href="css/style.css">
@@ -85,10 +89,10 @@
   <section class="section about-section" id="about" tabindex="-1" aria-labelledby="about-h">
     <div class="container">
       <div class="flyer">
-        <p class="eyebrow" data-i18n="intro.eyebrow">Front-end Developer · Tokyo</p>
+        <p class="eyebrow" data-scramble data-i18n="intro.eyebrow">Front-end Developer · Tokyo</p>
         <h1 id="about-h" class="section__title section__title--name">
           <span class="section__num" aria-hidden="true">01</span>
-          <span><span class="name" data-i18n="name">Micah Travisano</span><span class="caret" aria-hidden="true"></span></span>
+          <span><span class="name" data-scramble data-i18n="name">Micah Travisano</span><span class="caret" aria-hidden="true"></span></span>
         </h1>
       </div>
 
@@ -259,6 +263,7 @@
 
 <script src="lang/en.js"></script>
 <script src="lang/ja.js"></script>
-<script src="js/main.js"></script>
+<!-- If main.js can't load, fall back to the still page, so the name is never missing. -->
+<script src="js/main.js" onerror="document.documentElement.classList.add('still')"></script>
 </body>
 </html>
