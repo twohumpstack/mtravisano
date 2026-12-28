@@ -45,7 +45,6 @@ const enStrings = {
   "theme.dark": "Switch to dark mode",
   "intro.label": "Intro",
   "about.photo": "Three black cats watching the Tokyo skyline.",
-  "skills.pause": "Pause the skills ticker",
   "stats.label": "By the Numbers",
   "projects.builtwith": "Built with",
   "motion": "Motion",
