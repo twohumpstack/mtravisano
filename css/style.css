@@ -292,7 +292,7 @@ html:not(.js) .lang-toggle { display: none; }   /* needs main.js to work */
   min-height: 44px;
   min-width: 44px;
 }
-.site-header button, .ticker-toggle, .button--small {
+.site-header button, .button--small {
   min-width: 44px;
   min-height: 44px;
   padding: 8px;
@@ -464,33 +464,7 @@ html.js:not(.flyer-ready) .flyer { visibility: hidden; }   /* hidden for the ins
   width: max-content;                    /* as wide as both lists side by side */
   animation: ticker 40s linear infinite;
 }
-.ticker:hover .ticker__track,
-.ticker.is-paused .ticker__track { animation-play-state: paused; }   /* hover, or the pause button */
-
-/* The Skills heading with its pause/play button beside it. */
-.skills-head { display: flex; align-items: center; gap: 0.75rem; margin: 3rem 0 0.85rem; }
-.skills-head .about__subtitle { margin: 0; }
-.ticker-toggle {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
-}
-@media (hover: hover) {
-  .ticker-toggle:hover { border-color: var(--accent-ink); color: var(--accent-ink); }   /* mouse only, so it doesn't stay lime after a tap */
-}
-.ticker-toggle .icon--play { display: none; }
-.ticker-toggle[aria-pressed="true"] .icon--pause { display: none; }
-.ticker-toggle[aria-pressed="true"] .icon--play { display: block; }
-html:not(.js) .ticker-toggle { display: none; }   /* needs main.js to work */
+.ticker:hover .ticker__track { animation-play-state: paused; }   /* the Motion button stops it for everyone else */
 .ticker__list {
   list-style: none;
   margin: 0;
@@ -682,7 +656,7 @@ html:not(.js) .ticker-toggle { display: none; }   /* needs main.js to work */
 }
 .about__text p { margin: 0 0 1.25rem; max-width: var(--prose-w); }
 .about__text .about__lead { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--text); }
-.about__subtitle { font-size: 1.25rem; margin: 2rem 0 0.85rem; }
+.about__subtitle { font-size: 1.25rem; margin: 3rem 0 0.85rem; }
 .about__photo {
   width: 100%;
   max-width: 20rem;
@@ -803,7 +777,6 @@ html.still .ticker__track { width: auto; justify-content: center; }
 html.still .ticker__list { flex-wrap: wrap; justify-content: center; row-gap: 0.5rem; padding-inline: var(--gutter); }   /* the same band, skills wrapped instead of moving */
 html.still .ticker__list + .ticker__list { display: none; }   /* no loop, so one copy is enough */
 html.still .ticker__list li:last-child::after { display: none; }
-html.still .ticker-toggle { display: none; }               /* nothing moves, so nothing to pause */
 /* ---------- Japanese typography & notes ----------
    Keep mixed-script labels in natural casing and remove tight Latin tracking in Japanese.
    The small "English only" tags on project cards show only when <html lang="ja">. */
@@ -843,6 +816,6 @@ summary {
 }
 details { max-width: 40rem; margin-bottom: 1rem; }
 details p { color: var(--text); font-size: 1rem; }
-.site-header button, .ticker-toggle, .button--ghost {
+.site-header button, .button--ghost {
   border-color: color-mix(in srgb, var(--text) 54%, var(--bg));
 }

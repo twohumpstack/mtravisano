@@ -447,17 +447,6 @@ function changeMotion() {
   }
 }
 
-/* ---------- Skills ticker pause button ----------
-   The label stays "Pause the skills ticker"; aria-pressed="true" tells screen
-   readers it's paused, and the icon swaps to a play triangle. */
-const ticker = document.querySelector('.ticker');
-const tickerToggle = document.querySelector('.ticker-toggle');
-tickerToggle.setAttribute('aria-pressed', 'false');
-tickerToggle.addEventListener('click', () => {
-  const paused = ticker.classList.toggle('is-paused');
-  tickerToggle.setAttribute('aria-pressed', String(paused));
-});
-
 /* ---------- Language ----------
    URL choice, saved preference, then English. */
 const langToggle = document.querySelector('.lang-toggle');

@@ -45,7 +45,6 @@ const jaStrings = {
   "theme.dark": "ダークモードに切り替える",
   "intro.label": "イントロ",
   "about.photo": "東京の街を眺める3匹の黒猫。",
-  "skills.pause": "スキル一覧の動きを一時停止",
   "stats.label": "数字で見るプロフィール",
   "projects.builtwith": "使用技術",
   "motion": "動き",
