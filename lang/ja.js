@@ -44,7 +44,7 @@ const jaStrings = {
   "theme.light": "ライトモードに切り替える",
   "theme.dark": "ダークモードに切り替える",
   "intro.label": "イントロ",
-  "about.photo": "東京の街を見渡す窓の前に、黒猫が三匹。",
+  "about.photo": "東京の街を見渡す窓の前に、黒猫が3匹。",
   "stats.label": "数字で見るプロフィール",
   "projects.builtwith": "使用技術",
   "motion": "動き",
