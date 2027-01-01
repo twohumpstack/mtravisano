@@ -38,7 +38,7 @@ const enStrings = {
   "contact.download": "Download PDF",
   "footer.text": "© 2026 Micah Travisano.",
   "page.title": "Micah Travisano · Front-end Developer in Tokyo",
-  "page.description": "Portfolio of Micah Travisano, a front-end developer in Tokyo.",
+  "page.description": "Micah Travisano is a front-end developer in Tokyo who builds accessible, responsive websites. See projects and skills in English and Japanese, plus an English résumé.",
   "logo.label": "mtravisano.io, back to top",
   "nav.label": "Main",
   "theme.light": "Switch to light mode",

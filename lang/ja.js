@@ -38,7 +38,7 @@ const jaStrings = {
   "contact.download": "PDFをダウンロード",
   "footer.text": "© 2026 Micah Travisano。",
   "page.title": "Micah Travisano ｜ 東京のフロントエンドエンジニア",
-  "page.description": "東京のフロントエンドエンジニア、Micah Travisanoのポートフォリオサイトです。",
+  "page.description": "東京のフロントエンドエンジニア、Micah Travisanoのポートフォリオサイトです。アクセシビリティに配慮したレスポンシブなWebサイトを制作しています。制作物やスキルを日本語と英語で紹介し、英文履歴書も掲載しています。",
   "logo.label": "mtravisano.io、ページの先頭へ戻る",
   "nav.label": "メインメニュー",
   "theme.light": "ライトモードに切り替える",
