@@ -36,7 +36,7 @@ const enStrings = {
   "contact.email": "Email Me",
   "contact.resume": "Résumé",
   "contact.download": "Download PDF",
-  "footer.text": "© 2026 Micah Travisano.",
+  "footer.text": "© 2027 Micah Kyrie Travisano.",
   "page.title": "Micah Kyrie Travisano · Front-end Developer in Tokyo",
   "page.description": "Micah Kyrie Travisano is a front-end developer in Tokyo who builds accessible, responsive websites. See projects in English and Japanese, plus a résumé.",
   "logo.label": "mtravisano.io, back to top",

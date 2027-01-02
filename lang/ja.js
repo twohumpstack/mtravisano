@@ -36,7 +36,7 @@ const jaStrings = {
   "contact.email": "メールを送る",
   "contact.resume": "英文履歴書",
   "contact.download": "PDFをダウンロード",
-  "footer.text": "© 2026 Micah Travisano。",
+  "footer.text": "© 2027 Micah Kyrie Travisano。",
   "page.title": "Micah Kyrie Travisano ｜ 東京のフロントエンドエンジニア",
   "page.description": "東京のフロントエンドエンジニア、Micah Kyrie Travisanoのポートフォリオサイトです。アクセシビリティに配慮したレスポンシブなWebサイトを制作しています。制作物やスキルを日本語と英語で紹介し、英文履歴書も掲載しています。",
   "logo.label": "mtravisano.io、ページの先頭へ戻る",
